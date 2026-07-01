@@ -1,0 +1,44 @@
+version: '3.7'
+
+services:
+  maria_db:
+    image: "mariadb:10.3"
+    restart: 'always'
+    container_name: maria_db
+    env_file:
+      - ./.env
+    expose:
+      - ${MYSQL_PORT}
+    ports:
+      - ${MYSQL_PORT}:${MYSQL_PORT}
+    networks:
+      - ellcorenet
+    volumes:
+      - /var/lib/mysql/data:/var/lib/mysql/data
+      - /var/lib/mysql/logs:/var/lib/mysql/logs
+      - /var/docker/mariadb/conf:/etc/mysql
+
+  pyshowwwcase_pipex:
+    image: "pyshowwwcase_pipex"
+    build: ./pyshowwwcase/pipex
+    restart: 'always'
+    container_name: pyshowwwcase_pipex
+    env_file:
+      - ./.env
+    expose:
+      - ${PYSHOWWWCASE_PIPEX_INTERNAL_PORT}
+    ports:
+      - ${PYSHOWWWCASE_PIPEX_INTERNAL_PORT}:${PYSHOWWWCASE_PIPEX_INTERNAL_PORT}
+    networks:
+      - ellcorenet
+    command: gunicorn --enable-stdio-inheritance --reload --capture-output --log-level debug --access-logfile gunicorn.access.log --error-logfile gunicorn.error.log --workers 3 --timeout 3600 --chdir ./pyshowww>
+    volumes:
+      - ${PYSHOWWWCASE_PIPEX_FILES_ROOT}:/opt/pyshowwwcase/files
+      - ./pyshowwwcase/pipex/pyshowwwcasesite/pyshowwwcase/static:/opt/pyshowwwcase/pyshowwwcasesite/pyshowwwcase/static
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - maria_db
+
+networks:
+  ellcorenet:
+    driver: bridge

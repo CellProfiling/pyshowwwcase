@@ -1,0 +1,2 @@
+* * * * * sh /opt/pyshowwwcase/pyshowwwcase.sh
+* * * * * docker exec -i pyshowwwcase_hpaseg sh run_queue.sh

@@ -1,0 +1,85 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Prepare run</p>
+      </div>
+   </div>
+   <form>
+      <div class="form-group row form-control-sm">
+         <label for="protein_name" class="col-sm-5 col-form-label">Protein name</label>
+         <div class="d-inline-flex col-sm-2">
+            <input type="text" class="form-control" id="protein_name" value="">
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="The protein name, for record purposes">help</i>
+         </div>
+      </div>
+      <div class="form-group row form-control-sm">
+         <label for="protein_type" class="col-sm-5 col-form-label">Protein type</label>
+         <div class="d-inline-flex col-sm-2">
+            <select id="protein_type" class="form-select form-select-sm" aria-label=".form-select-sm example">
+              <option value="unknown" selected>Unknown</option>
+              <option value="nuclei">Nuclei</option>
+              <option value="membrane">Membrane</option>
+              <option value="cytoplasm">Cytoplasm</option>
+            </select>
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="If the protein is highly expressed in the image and you are confident it clearly marks the cell's membrane or cytoplasm, select the corresponding option to enhance the segmentation results. Otherwise, select unknown">help</i>
+         </div>
+      </div>
+      <div class="form-group row form-control-sm">
+         <label for="image_uri" class="col-sm-5 col-form-label">Image URI</label>
+         <div class="d-inline-flex col-sm-2">
+            <input type="text" class="form-control" id="image_uri" value="">
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="Input the image URL or the filename you have previously uploaded to the project">help</i>
+         </div>
+      </div>
+      <div class="form-group row form-control-sm">
+         <label for="parameters" class="col-sm-5 col-form-label">Additional parameters</label>
+         <div class="d-inline-flex col-sm-2">
+            <input type="text" class="form-control" id="parameters" value="">
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="Not yet available, leave it blank">help</i>
+         </div>
+      </div>
+      <div>
+         <hr class="hr-memento">
+      </div>
+   </form>
+   <button type="button" class="btn btn-custom" onclick="startRun();">Run project</button>
+   <form id="start_run" method="post" action="{% url 'start_run' %}">
+   {% csrf_token %}
+      <input type="hidden" class="form-control" id="{{ form.project.id_for_label }}" name="{{ form.project.html_name }}" value="{{ form.project.value }}">
+      <input type="hidden" class="form-control" id="{{ form.payload.id_for_label }}" name="{{ form.payload.html_name }}" value="{{ form.payload.value }}">
+   </form>
+</div>
+
+<script>
+
+function startRun() {
+   var batch_csv = 'image_uri,type,distribution,output_folder,output_prefix,parameters';
+   batch_csv = batch_csv + '\n' +
+      '###img###' + $("#image_uri").val() +
+      ',' + $("#protein_type").val() +
+      ',unknown,###dir###,' + $("#protein_name").val().replace(/[^\w-]/g, '_') +
+      ',' + $("#parameters").val() + '\n';
+
+   if (batch_csv != '') {
+       $("#id_payload").val(batch_csv);
+       $("#start_run").submit();
+   }
+}
+</script>
+
+{% endblock %}

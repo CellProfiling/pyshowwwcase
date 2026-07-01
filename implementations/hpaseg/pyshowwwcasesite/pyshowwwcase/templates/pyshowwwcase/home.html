@@ -1,0 +1,78 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+function deleteProject(file_name) {
+   if (confirm("Are you sure you want to delete this project?")) {
+      window.location.href="{% url 'delete_file' %}?name=" + file_name;
+   }
+}
+function runProject(file_name) {
+   window.location.href="{% url 'run_project' %}?name=" + file_name;
+}
+function showProject(file_name) {
+   window.open("{% url 'show_project' %}?name=" + file_name);
+}
+function downloadProject(file_name) {
+   window.location.href="{% url 'download_project' %}?name=" + file_name;
+}
+function renameProject(file_name) {
+   window.location.href="{% url 'rename_file' %}?name=" + file_name;
+}
+function gotoProject(file_name) {
+   window.location.href="{% url 'goto_file' %}?name=" + file_name;
+}
+function createProject() {
+   window.location.href="{% url 'create_project' %}";
+}
+function help() {
+   $("#main_help").toggle();
+}
+</script>
+
+<div class="main-container-options">
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Projects</p>
+      </div>
+   </div>
+   <div>
+   {% if files %}
+      <table class="styled-table">
+      <tbody>
+      {% for file in files %}
+         <tr>
+            <td><i class="material-icons" title="project">account_tree</i></td>
+            <td style="text-align:left"><a href="#" onclick="gotoProject('{{ file.name }}');">{{ file.name }}</a></td>
+            <td>
+               {% if not request.session.demo %}
+               <a href="#" onclick="runProject('{{ file.name }}');"><i class="material-icons" title="Run">play_arrow</i></a>
+               {% endif %}
+               <a href="#" onclick="showProject('{{ file.name }}');"><i class="material-icons" title="Results">visibility</i></a>
+               <a href="#" onclick="downloadProject('{{ file.name }}');"><i class="material-icons" title="Download">download</i></a>
+               {% if not request.session.demo %}
+               <a href="#" onclick="renameProject('{{ file.name }}');"><i class="material-icons" title="Rename">edit</i></a>
+               <a href="#" onclick="deleteProject('{{ file.name }}');"><i class="material-icons" title="Delete">delete</i></a>
+               {% endif %}
+            </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      </table>
+   {% else %}
+       <p class="field-title">There are no projects in your account</p>
+   {% endif %}
+   </div>
+   {% if not request.session.demo %}
+   <button type="button" class="btn btn-custom" onclick="createProject();">Create project</button>
+   {% endif %}
+   <button type="button" class="btn btn-custom mt-3" onclick="help();">Info</button>
+   <div id="main_help" class="main-help mt-3" style="display:none"></div>
+</div>
+
+{% endblock %}

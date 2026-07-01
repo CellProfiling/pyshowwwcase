@@ -1,0 +1,869 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Prepare run</p>
+      </div>
+   </div>
+   <div class="mb-4">
+      <nav class="navbar navbar-expand-lg navbar-light bg_darkorange font_orange">
+         <a class="navbar-brand" href="#">
+            <img src="{% static 'img/logo.png' %}" width="90" height="30" alt="">
+         </a>
+         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+         </button>
+         <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+               <li id="preprocessing_menu" class="nav-item active">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('preprocessing');">Preprocessing</a>
+               </li>
+               <li id="segmentation_menu" class="nav-item">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('segmentation');">Segmentation</a>
+               </li>
+               <li id="analysis_menu" class="nav-item">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('analysis');">Analysis</a>
+               </li>
+               <li id="filter_menu" class="nav-item">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('filter');">Filter</a>
+               </li>
+               <li id="qupath_menu" class="nav-item">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('qupath');">QuPath</a>
+               </li>
+               <li id="tissuu_menu" class="nav-item">
+                  <a class="nav-link force_a" href="#" onclick="selectStep('tissuu');">TissUUmaps</a>
+               </li>
+            </ul>
+         </div>
+      </nav>
+   </div>
+   <div class="mb-4" id="preprocessing_panel">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="preprocessing_step" name="preprocessing_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="preprocessing_step">Run preprocessing step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_preprocessing_markers" class="col-sm-5 col-form-label">Preprocessing markers</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_preprocessing_markers" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_thres_min" class="col-sm-5 col-form-label">Min. threshold</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_thres_min" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_thres_max" class="col-sm-5 col-form-label">Max. threshold</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_thres_max" value="100" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_tophat_radius" class="col-sm-5 col-form-label">Background subtraction radius</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_tophat_radius" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_b_levels" class="col-sm-5 col-form-label">Otsu threshold levels</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="0" max="5" step="1" id="pre_bt_b_levels" value="3" onchange="pre_bt_b_levels_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="pre_bt_b_levels_value">3</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_b_levels_min" class="col-sm-5 col-form-label">Otsu lowest level</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="0" max="1" step="1" id="pre_bt_b_levels_min" value="1" onchange="pre_bt_b_levels_min_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="pre_bt_b_levels_min_value">1</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_b_levels_max" class="col-sm-5 col-form-label">Otsu highest level</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="1" max="2" step="1" id="pre_bt_b_levels_max" value="2" onchange="pre_bt_b_levels_max_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="pre_bt_b_levels_max_value">2</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="pre_bt_flat_spots">Flatten spots</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="pre_bt_flat_spots" name="pre_bt_flat_spots" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="pre_balance_tiles">Balance tiles</label>
+            <input class="form-check-input" type="checkbox" id="pre_balance_tiles" name="pre_balance_tiles" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_tile_size" class="col-sm-5 col-form-label">Tile size</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_bt_tile_size" value="1844" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_light_grad" class="col-sm-5 col-form-label">Light gradient</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="1" max="4" step="1" id="pre_bt_light_grad" value="1" onchange="pre_bt_light_grad_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="pre_bt_light_grad_value">1</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_bt_stitch_size" class="col-sm-5 col-form-label">Stitch size</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_bt_stitch_size" value="40" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="pre_exposure" class="col-sm-5 col-form-label">Exposure</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="pre_exposure" value="100" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <div class="mb-4" id="segmentation_panel" style="display:none;">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="segmentation_step" name="segmentation_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="segmentation_step">Run segmentation step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_marker" class="col-sm-5 col-form-label">Nuclei marker</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_nuc_marker" value="DAPI" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_diameter" class="col-sm-5 col-form-label">Nuclei diameter</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_nuc_diameter" value="20" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_expansion" class="col-sm-5 col-form-label">Nuclei expansion</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_nuc_expansion" value="20" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_definition" class="col-sm-5 col-form-label">Nuclei definition</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="0" max="1.0" step="0.05" id="seg_nuc_definition" value="0" onchange="seg_nuc_definition_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="seg_nuc_definition_value">0</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_closeness" class="col-sm-5 col-form-label">Nuclei closeness</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="0" max="1.0" step="0.05" id="seg_nuc_closeness" value="0" onchange="seg_nuc_closeness_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="seg_nuc_closeness_value">0</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_nuc_area" class="col-sm-5 col-form-label">Nuclei max. area</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_nuc_area" value="0" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="seg_use_mem">Use membrane marker</label>
+            <input class="form-check-input" type="checkbox" id="seg_use_mem" name="seg_use_mem" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_mem_marker" class="col-sm-5 col-form-label">Membrane marker</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_mem_marker" value="CTNNB1" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_mem_diameter" class="col-sm-5 col-form-label">Membrane diameter</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_mem_diameter" value="30" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_mem_compactness" class="col-sm-5 col-form-label">Membrane compact.</label>
+            <input type="range" class="col-sm-4 col-form-range custom-range" min="0" max="1.0" step="0.05" id="seg_mem_compactness" value="0" onchange="seg_mem_compactness_value.value=value" disabled>
+            <output class="col-sm-1 col-form-label" id="seg_mem_compactness_value">0</output>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="seg_keep_mem">Keep membrane</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="seg_keep_mem" name="seg_keep_mem" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_custom_seg" class="col-sm-5 col-form-label">Custom segmentation</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_custom_seg" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_custom_seg_type" class="col-sm-5 col-form-label">Custom segmentation type</label>
+            <div class="col-sm-2">
+               <select class="form-select" id="seg_custom_seg_type" disabled>
+                 <option selected value="full">Full</option>
+                 <option value="nuc">Nuclei</option>
+                 <option value="mem">Membrane</option>
+               </select>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_measure_markers" class="col-sm-5 col-form-label">Measure markers</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_measure_markers" value="DAPI,CTNNB1" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="seg_gmm_sep" class="col-sm-5 col-form-label">GMM min separation</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="seg_gmm_sep" value="0.5" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <div class="mb-4" id="analysis_panel" style="display:none;">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="analysis_step" name="analysis_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="analysis_step">Run analysis step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_analysis_markers" class="col-sm-5 col-form-label">Analysis markers</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_analysis_markers" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_image_size" class="col-sm-5 col-form-label">Image size</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_image_size" value="1000" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_use_bin" class="col-sm-5 col-form-label">Use binarized suffix</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_use_bin" value="" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_cell_top_crop" class="col-sm-5 col-form-label">Cell size top crop</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_cell_top_crop" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_cell_bottom_crop" class="col-sm-5 col-form-label">Cell size bottom crop</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_cell_bottom_crop" value="0" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_log1p_norm">Log1p normalization</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_log1p_norm" name="ana_log1p_norm" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_z_norm">Z-normalization</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_z_norm" name="ana_z_norm" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_std_norm">Min-max normalization</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_std_norm" name="ana_std_norm" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_batch_cor" class="col-sm-5 col-form-label">Batch correc. column</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_batch_cor" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_quantile_norm">Quantile normalization</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_quantile_norm" name="ana_quantile_norm" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="ana_leiden">Perform leiden cluster</label>
+            <input class="form-check-input" type="checkbox" id="ana_leiden" name="ana_leiden" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_leiden_res" class="col-sm-5 col-form-label">Leiden resolution</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_leiden_res" value="0.5" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="ana_kmeans">Perform kmeans cluster</label>
+            <input class="form-check-input" type="checkbox" id="ana_kmeans" name="ana_kmeans" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_km_k" class="col-sm-5 col-form-label">K clusters</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_km_k" value="10" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_km_elbow">Calculate elbow method</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_km_elbow" name="ana_km_elbow" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="ana_refclu">Refine clusters</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="ana_refclu" name="ana_refclu" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="ana_neigh">Neighborhood analysis</label>
+            <input class="form-check-input" type="checkbox" id="ana_neigh" name="ana_neigh" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_neicol" class="col-sm-5 col-form-label">Neighborhood cluster id column</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_neicol" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_neikval" class="col-sm-5 col-form-label">Neighbor k values</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_neikval" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="ana_neiden" class="col-sm-5 col-form-label">Density threshold</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="ana_neiden" value="" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <div class="mb-4" id="filter_panel" style="display:none;">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="filtering_step" name="filtering_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="filtering_step">Run filtering step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="fil_column_filter">Perform column filtering</label>
+            <input class="form-check-input" type="checkbox" id="fil_column_filter" name="fil_column_filter" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_column_name" class="col-sm-5 col-form-label">Column name</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_column_name" value="cluster_id" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_column_value" class="col-sm-5 col-form-label">Column values</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_column_value" value="3,4,8" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="fil_lmd">LMD export</label>
+            <input class="form-check-input" type="checkbox" id="fil_lmd" name="fil_lmd" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_lmd_dil" class="col-sm-5 col-form-label">Shape dilation</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_lmd_dil" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_lmd_smo" class="col-sm-5 col-form-label">Shape smoothing</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_lmd_smo" value="15" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_lmd_pth" class="col-sm-5 col-form-label">Path optimization</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_lmd_pth" value="none" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_lmd_dis" class="col-sm-5 col-form-label">Distance heuristic</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_lmd_dis" value="300" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento-lesser">
+         </div>
+         <div class="form-row mb-2">
+            <label class="form-check-label" for="fil_tiling">Perform tiling</label>
+            <input class="form-check-input" type="checkbox" id="fil_tiling" name="fil_tiling" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_tiling_size" class="col-sm-5 col-form-label">Tile size</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_tiling_size" value="2048" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_tiling_over_pix" class="col-sm-5 col-form-label">Tile overlap (pixels)</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_tiling_over_pix" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="fil_tiling_over_per" class="col-sm-5 col-form-label">Tile overlap (percent.)</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="fil_tiling_over_per" value="0" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="fil_tiling_relabel">Tile relabel</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="fil_tiling_relabel" name="fil_tiling_relabel" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="fil_tiling_extend">Extend tiles</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="fil_tiling_extend" name="fil_tiling_extend" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <div class="mb-4" id="qupath_panel" style="display:none;">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="qupath_step" name="qupath_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="qupath_step">Run QuPath integration step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="qup_qupath_markers" class="col-sm-5 col-form-label">Markers</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="qup_qupath_markers" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="qup_cl_id_column" class="col-sm-5 col-form-label">Cluster id column</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="qup_cl_id_column" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="qup_cl_color_column" class="col-sm-5 col-form-label">Cluster color column</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="qup_cl_color_column" value="" disabled>
+            </div>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <div class="mb-4" id="tissuu_panel" style="display:none;">
+      <form>
+         <div class="form-row form-control-lg mb-4">
+            <input class="form-check-input" type="checkbox" id="tissuu_step" name="tissuu_step" value="" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="tissuu_step">Run TisUUmaps integration step</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+         <div class="form-group row form-control-sm">
+            <label for="tis_tissuu_markers" class="col-sm-5 col-form-label">Markers</label>
+            <div class="col-sm-2">
+               <input type="text" class="form-control" id="tis_tissuu_markers" value="" disabled>
+            </div>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="tis_tissuu_regions">Include regions</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="tis_tissuu_regions" name="tis_tissuu_regions" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div class="form-group row form-control-sm">
+            <label class="col-form-label col-sm-5" for="tis_tissuu_html">Include html</label>
+            <input class="col-form-check-input col-sm-1" type="checkbox" id="tis_tissuu_html" name="tis_tissuu_html" value="" disabled data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="col-form-label col-sm-5">&nbsp;</label>
+         </div>
+         <div>
+            <hr class="hr-memento">
+         </div>
+      </form>
+   </div>
+   <button type="button" class="btn btn-custom" onclick="startRun();">Run project</button>
+   <form id="start_run" method="post" action="{% url 'start_run' %}">
+   {% csrf_token %}
+      <input type="hidden" class="form-control" id="{{ form.project.id_for_label }}" name="{{ form.project.html_name }}" value="{{ form.project.value }}">
+      <input type="hidden" class="form-control" id="{{ form.payload.id_for_label }}" name="{{ form.payload.html_name }}" value="{{ form.payload.value }}">
+   </form>
+</div>
+
+<script>
+function disableElements(sElements) {
+   var arrElements = sElements.split(",");
+   for (let i = 0; i < arrElements.length; i++) {
+      $("#" + arrElements[i]).attr("disabled",'');
+   }
+}
+function enableElements(sElements) {
+   var arrElements = sElements.split(",");
+   for (let i = 0; i < arrElements.length; i++) {
+      $("#" + arrElements[i]).removeAttr("disabled");
+   }
+}
+function selectStep(step) {
+   $("#preprocessing_panel").hide();
+   $("#segmentation_panel").hide();
+   $("#analysis_panel").hide();
+   $("#filter_panel").hide();
+   $("#qupath_panel").hide();
+   $("#tissuu_panel").hide();
+   $("#preprocessing_menu").removeClass("active");
+   $("#segmentation_menu").removeClass("active");
+   $("#analysis_menu").removeClass("active");
+   $("#filter_menu").removeClass("active");
+   $("#qupath_menu").removeClass("active");
+   $("#tissuu_menu").removeClass("active");
+   $("#" + step + "_panel").show();
+   $("#" + step + "_menu").addClass("active");
+}
+
+$('#preprocessing_step').change(function() {
+   if ($("#preprocessing_step").prop("checked")) {
+      enableElements('pre_preprocessing_markers,pre_thres_min,pre_thres_max,pre_tophat_radius,pre_balance_tiles,pre_exposure,pre_bt_b_levels,pre_bt_b_levels_min,pre_bt_b_levels_max,pre_bt_flat_spots');
+      if ($("#pre_balance_tiles").prop("checked")) {
+         enableElements('pre_bt_tile_size,pre_bt_light_grad,pre_bt_stitch_size');
+      }
+   } else {
+      disableElements('pre_preprocessing_markers,pre_thres_min,pre_thres_max,pre_tophat_radius,pre_balance_tiles,pre_bt_tile_size,pre_bt_b_levels,pre_bt_b_levels_min,pre_bt_b_levels_max,pre_bt_flat_spots,pre_bt_light_grad,pre_bt_stitch_size,pre_exposure');
+   }
+})
+$('#pre_balance_tiles').change(function() {
+   if ($("#pre_balance_tiles").prop("checked")) {
+         enableElements('pre_bt_tile_size,pre_bt_light_grad,pre_bt_stitch_size');
+   } else {
+      disableElements('pre_bt_tile_size,pre_bt_light_grad,pre_bt_stitch_size');
+   }
+})
+$('#pre_bt_b_levels').change(function() {
+   if ($('#pre_bt_b_levels').val() < 3) {
+      $("#pre_bt_b_levels_min").attr("max",0);
+      $("#pre_bt_b_levels_min").val(0);
+      $("#pre_bt_b_levels_min_value").html("0");
+      $("#pre_bt_b_levels_max").attr("max",0);
+      $("#pre_bt_b_levels_max").val(0);
+      $("#pre_bt_b_levels_max_value").html("0");
+   } else {
+      $("#pre_bt_b_levels_min").attr("max",$('#pre_bt_b_levels').val() - 2);
+      $("#pre_bt_b_levels_min").val(1);
+      $("#pre_bt_b_levels_min_value").html("1");
+      $("#pre_bt_b_levels_max").attr("max",$('#pre_bt_b_levels').val() - 1);
+      $("#pre_bt_b_levels_max").val($('#pre_bt_b_levels').val() - 1);
+      $("#pre_bt_b_levels_max_value").html("" + ($('#pre_bt_b_levels').val() - 1));
+   }
+})
+
+$('#segmentation_step').change(function() {
+   if ($("#segmentation_step").prop("checked")) {
+      enableElements('seg_nuc_marker,seg_nuc_diameter,seg_nuc_expansion,seg_nuc_definition,seg_nuc_closeness,seg_nuc_area,seg_use_mem,seg_custom_seg,seg_custom_seg_type,seg_measure_markers,seg_gmm_sep');
+      if ($("#seg_use_mem").prop("checked")) {
+         enableElements('seg_mem_marker,seg_mem_diameter,seg_mem_compactness,seg_keep_mem');
+      }
+   } else {
+      disableElements('seg_nuc_marker,seg_nuc_diameter,seg_nuc_expansion,seg_nuc_definition,seg_nuc_closeness,seg_nuc_area,seg_use_mem,seg_custom_seg,seg_custom_seg_type,seg_measure_markers,seg_gmm_sep,seg_mem_marker,seg_mem_diameter,seg_mem_compactness,seg_keep_mem');
+   }
+})
+$('#seg_use_mem').change(function() {
+   if ($("#seg_use_mem").prop("checked")) {
+         enableElements('seg_mem_marker,seg_mem_diameter,seg_mem_compactness,seg_keep_mem');
+   } else {
+      disableElements('seg_mem_marker,seg_mem_diameter,seg_mem_compactness,seg_keep_mem');
+   }
+})
+
+$('#analysis_step').change(function() {
+   if ($("#analysis_step").prop("checked")) {
+      enableElements('ana_image_size,ana_analysis_markers,ana_use_bin,ana_cell_top_crop,ana_cell_bottom_crop,ana_log1p_norm,ana_z_norm,ana_std_norm,ana_batch_cor,ana_quantile_norm,ana_leiden,ana_kmeans,ana_refclu,ana_neigh');
+      if ($("#ana_leiden").prop("checked")) {
+         enableElements('ana_leiden_res');
+      }
+      if ($("#ana_kmeans").prop("checked")) {
+         enableElements('ana_km_k,ana_km_elbow');
+      }
+      if ($("#ana_neigh").prop("checked")) {
+         enableElements('ana_neicol,ana_neikval,ana_neiden');
+      }
+   } else {
+      disableElements('ana_image_size,ana_analysis_markers,ana_use_bin,ana_cell_top_crop,ana_cell_bottom_crop,ana_log1p_norm,ana_z_norm,ana_std_norm,ana_batch_cor,ana_quantile_norm,ana_leiden,ana_leiden_res,ana_kmeans,ana_km_k,ana_km_elbow,ana_refclu,ana_neigh,ana_neicol,ana_neikval,ana_neiden');
+   }
+})
+$('#ana_leiden').change(function() {
+   if ($("#ana_leiden").prop("checked")) {
+      enableElements('ana_leiden_res');
+   } else {
+      disableElements('ana_leiden_res');
+   }
+})
+$('#ana_kmeans').change(function() {
+   if ($("#ana_kmeans").prop("checked")) {
+         enableElements('ana_km_k,ana_km_elbow');
+   } else {
+      disableElements('ana_km_k,ana_km_elbow');
+   }
+})
+$('#ana_neigh').change(function() {
+   if ($("#ana_neigh").prop("checked")) {
+      enableElements('ana_neicol,ana_neikval,ana_neiden');
+   } else {
+      disableElements('ana_neicol,ana_neikval,ana_neiden');
+   }
+})
+
+$('#filtering_step').change(function() {
+   if ($("#filtering_step").prop("checked")) {
+      enableElements('fil_column_filter,fil_lmd,fil_tiling');
+      if ($("#fil_column_filter").prop("checked")) {
+         enableElements('fil_column_name,fil_column_value');
+      }
+      if ($("#fil_lmd").prop("checked")) {
+         enableElements('fil_lmd_dil,fil_lmd_smo,fil_lmd_pth,fil_lmd_dis');
+      }
+      if ($("#fil_tiling").prop("checked")) {
+         enableElements('fil_tiling_size,fil_tiling_over_pix,fil_tiling_over_per,fil_tiling_relabel,fil_tiling_extend');
+      }
+   } else {
+      disableElements('fil_column_filter,fil_column_name,fil_column_value,fil_tiling,fil_tiling_size,fil_tiling_over_pix,fil_tiling_over_per,fil_tiling_relabel,fil_tiling_extend');
+   }
+})
+$('#fil_column_filter').change(function() {
+   if ($("#fil_column_filter").prop("checked")) {
+         enableElements('fil_column_name,fil_column_value');
+   } else {
+      disableElements('fil_column_name,fil_column_value');
+   }
+})
+$('#fil_lmd').change(function() {
+   if ($("#fil_lmd").prop("checked")) {
+         enableElements('fil_lmd_dil,fil_lmd_smo,fil_lmd_pth,fil_lmd_dis');
+   } else {
+      disableElements('fil_lmd_dil,fil_lmd_smo,fil_lmd_pth,fil_lmd_dis');
+   }
+})
+$('#fil_tiling').change(function() {
+   if ($("#fil_tiling").prop("checked")) {
+         enableElements('fil_tiling_size,fil_tiling_over_pix,fil_tiling_over_per,fil_tiling_relabel,fil_tiling_extend');
+   } else {
+      disableElements('fil_tiling_size,fil_tiling_over_pix,fil_tiling_over_per,fil_tiling_relabel,fil_tiling_extend');
+   }
+})
+
+$('#qupath_step').change(function() {
+   if ($("#qupath_step").prop("checked")) {
+      enableElements('qup_qupath_markers,qup_cl_id_column,qup_cl_color_column');
+   } else {
+      disableElements('qup_qupath_markers,qup_cl_id_column,qup_cl_color_column');
+   }
+})
+
+$('#tissuu_step').change(function() {
+   if ($("#tissuu_step").prop("checked")) {
+      enableElements('tis_tissuu_markers,tis_tissuu_regions,tis_tissuu_html');
+   } else {
+      disableElements('tis_tissuu_markers,tis_tissuu_regions,tis_tissuu_html');
+   }
+})
+
+function startRun() {
+   var batch_list = '';
+   if ($("#preprocessing_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'preprocessing.py -data=###dir###' +
+         ' -preprocess_markers=' + $("#pre_preprocessing_markers").val() +
+         ' -threshold_min=' + $("#pre_thres_min").val() +
+         ' -threshold_max=' + $("#pre_thres_max").val() +
+         ' -tophat_radius=' + $("#pre_tophat_radius").val() +
+         ' -otsu_threshold_levels=' + ($("#pre_bt_b_levels").val() < 3 ? '0' : $("#pre_bt_b_levels").val() + ':' + $("#pre_bt_b_levels_min").val() + ':' + $("#pre_bt_b_levels_max").val()) +
+         ' -flatten_spots=' + ($("#pre_bt_flat_spots").prop("checked") ? 'yes' : 'no') +
+         ' -exposure=' + $("#pre_exposure").val();
+      if ($("#pre_balance_tiles").prop("checked")) {
+         batch_list = batch_list + ' -balance_tiles=yes' +
+            ' -tile_size=' + $("#pre_bt_tile_size").val() +
+            ' -light_gradient=' + $("#pre_bt_light_grad").val() +
+            ' -stitch_size=' + $("#pre_bt_stitch_size").val();
+      }
+   }
+   if ($("#segmentation_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'segmentation.py -data=###dir###' +
+         ' -nuclei_marker=' + $("#seg_nuc_marker").val() +
+         ' -nuclei_diameter=' + $("#seg_nuc_diameter").val() +
+         ' -nuclei_expansion=' + $("#seg_nuc_expansion").val() +
+         ' -nuclei_definition=' + $("#seg_nuc_definition").val() +
+         ' -nuclei_closeness=' + $("#seg_nuc_closeness").val() +
+         ' -nuclei_area_limit=' + $("#seg_nuc_area").val();
+      if ($("#seg_use_mem").prop("checked")) {
+         batch_list = batch_list +
+            ' -membrane_marker=' + $("#seg_mem_marker").val() +
+            ' -membrane_diameter=' + $("#seg_mem_diameter").val() +
+            ' -membrane_compactness=' + $("#seg_mem_compactness").val() +
+            ' -membrane_keep=' + ($("#seg_keep_mem").prop("checked") ? 'yes' : 'no');
+      }
+      if ($("#seg_custom_seg").val() != "") {
+         batch_list = batch_list + ' -custom_segmentation=' + $("#seg_custom_seg").val() +
+            ' -custom_segmentation_type=' + $("#seg_custom_seg_type").val();
+      }
+      if ($("#seg_measure_markers").val() != "") {
+         batch_list = batch_list + ' -measure_markers=' + $("#seg_measure_markers").val();
+      }
+      if ($("#seg_gmm_sep").val() != "") {
+         batch_list = batch_list + ' -gmm_min_separation=' + $("#seg_gmm_sep").val();
+      }
+   }
+   if ($("#analysis_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'analysis.py -data=###dir###' +
+         ' -image_size=' + $("#ana_image_size").val() +
+         ' -cellsize_max=' + $("#ana_cell_top_crop").val() +
+         ' -cellsize_min=' + $("#ana_cell_bottom_crop").val() +
+         ' -log_norm=' + ($("#ana_log1p_norm").prop("checked") ? 'yes' : 'no') +
+         ' -z_norm=' + ($("#ana_z_norm").prop("checked") ? 'yes' : 'no') +
+         ' -minmax_norm=' + ($("#ana_std_norm").prop("checked") ? 'yes' : 'no') +
+         ' -quantile_norm=' + ($("#ana_quantile_norm").prop("checked") ? 'yes' : 'no') +
+         ' -batch_corr=' + $("#ana_batch_cor").val() +
+         ' -use_bin=' + $("#ana_use_bin").val();
+      if ($("#ana_leiden").prop("checked")) {
+         batch_list = batch_list + ' -leiden=yes' +
+            ' -leiden_res=' + $("#ana_leiden_res").val();
+      }
+      if ($("#ana_kmeans").prop("checked")) {
+         batch_list = batch_list + ' -kmeans=yes' +
+            ' -k_clusters=' + $("#ana_km_k").val() +
+            ' -k_estimation=' + ($("#ana_km_elbow").prop("checked") ? 'yes' : 'no');
+      }
+      if ($("#ana_refclu").prop("checked")) {
+         batch_list = batch_list + ' -refine_clusters=' + ($("#ana_refclu").prop("checked") ? 'yes' : 'no');
+      }
+      if ($("#ana_neigh").prop("checked")) {
+         batch_list = batch_list + ' -neigh_cluster_id=' + $("#ana_neicol").val() +
+            ' -neigh_k_values=' + $("#ana_neikval").val() +
+            ' -neigh_density_threshold=' + $("#ana_neiden").val();
+      }
+      if ($("#ana_analysis_markers").val() != "") {
+         batch_list = batch_list + ' -analysis_markers=' + $("#ana_analysis_markers").val();
+      }
+   }
+   if ($("#qupath_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'generate_geojson.py -data=###dir###';
+      if ($("#qup_qupath_markers").val() != "") {
+         batch_list = batch_list + ' -included_markers=' + $("#qup_qupath_markers").val();
+      }
+      if ($("#qup_cl_id_column").val() != "") {
+         batch_list = batch_list + ' -cluster_id=' + $("#qup_cl_id_column").val();
+      }
+      if ($("#qup_cl_color_column").val() != "") {
+         batch_list = batch_list + ' -cluster_color=' + $("#qup_cl_color_column").val();
+      }
+   }
+   if ($("#tissuu_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'generate_tissuumaps.py -data=###dir###';
+      if ($("#tis_tissuu_markers").val() != "") {
+         batch_list = batch_list + ' -include_marker_images=' + $("#tis_tissuu_markers").val();
+      }
+      if ($("#tis_tissuu_regions").prop("checked")) {
+         batch_list = batch_list + ' -include_geojson=' + ($("#tis_tissuu_regions").prop("checked") ? 'yes' : 'no') + ' -compress_geojson=yes';
+      }
+      if ($("#tis_tissuu_html").prop("checked")) {
+         batch_list = batch_list + ' -include_html=' + ($("#tis_tissuu_html").prop("checked") ? 'yes' : 'no');
+      }
+   }
+   if ($("#filtering_step").prop("checked")) {
+       batch_list = batch_list + '\n' +
+         'generate_filtered_masks.py -data=###dir###';
+      if ($("#fil_column_filter").prop("checked")) {
+         batch_list = batch_list +
+            ' -field=' + $("#fil_column_name").val() +
+            ' -values=' + $("#fil_column_value").val();
+      }
+      if ($("#fil_lmd").prop("checked")) {
+         batch_list = batch_list +
+            ' -lmd=yes' +
+            ' -shape_dilation=' + $("#fil_lmd_dil").val() +
+            ' -convolution_smoothing=' + $("#fil_lmd_smo").val() +
+            ' -path_optimization=' + $("#fil_lmd_pth").val() +
+            ' -distance_heuristic=' + $("#fil_lmd_dis").val();
+      }
+      if ($("#fil_tiling").prop("checked")) {
+         batch_list = batch_list +
+            ' -tile_size=' + $("#fil_tiling_size").val() +
+            ' -tile_overlap=' + $("#fil_tiling_over_pix").val() +
+            ' -tile_percentage_overlap=' + $("#fil_tiling_over_per").val() +
+            ' -tile_relabel=' + ($("#fil_tiling_relabel").prop("checked") ? 'yes' : 'no') +
+            ' -extend_tile=' + ($("#fil_tiling_extend").prop("checked") ? 'yes' : 'no');
+      }
+   }
+
+   if (batch_list != '') {
+       $("#id_payload").val(batch_list);
+       $("#start_run").submit();
+   }
+}
+</script>
+
+{% endblock %}

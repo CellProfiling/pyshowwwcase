@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    settings VARCHAR(1000) NOT NULL DEFAULT ''
+)  ENGINE=INNODB;
+
+CREATE TABLE IF NOT EXISTS queue (
+    run_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    project_path VARCHAR(1024) NOT NULL,
+    run_code VARCHAR(4096) NOT NULL,
+    status INT NOT NULL DEFAULT 1,
+    queued_time INT NOT NULL,
+    start_time INT
+)  ENGINE=INNODB;

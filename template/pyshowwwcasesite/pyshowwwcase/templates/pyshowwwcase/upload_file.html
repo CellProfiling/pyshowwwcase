@@ -1,0 +1,82 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+function verifyForm() {
+   $( "form" ).first().submit();
+}
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category mb-4">
+      <div>
+         <p class="main-category-title">Upload file</p>
+      </div>
+      <form method="post" action="{% url 'upload_file' %}" enctype ="multipart/form-data">
+         {% csrf_token %}
+         <div class="form-row mb-3">
+            <input type="file"  id="{{ form.file.id_for_label }}" name="{{ form.file.html_name }}">
+         </div>
+         <div class="form-row mb-3" {% if not request.user.is_authenticated %}style="display:none"{% endif %}>
+            <input class="form-check-input" data-toggle="toggle" type="checkbox" checked="true" id="{{ form.extract.id_for_label }}" name="{{ form.extract.html_name }}" value="yes" data-toggle="toggle" data-on="Yes" data-off="No" data-onstyle="success" data-offstyle="danger">
+            <label class="form-check-label" for="{{ form.extract.id_for_label }}">
+               Extract
+            </label>
+            {{ form.name.errors }}
+         </div>
+         <button type="button" class="btn btn-custom" onclick="verifyForm()">Upload</button>
+      </form>
+   </div>
+   <div class="container-category">
+      <div id="fileprogress"  class="fileprogress" style="display:none">
+         <div class="bar"></div>
+      </div>
+   </div>
+   <div class="container-category">
+      <div id="processing" style="display:none">
+         <div class="loader">
+            <p class="field-title">Processing file<span class="loader__dot">.</span><span class="loader__dot">.</span><span class="loader__dot">.</span></p>
+         </div>
+      </div>
+   </div>
+</div>
+
+<script>
+(function() {
+
+var bar = $('.bar');
+
+$('form').ajaxForm({
+    beforeSend: function() {
+        var percentVal = '0%';
+        bar.width(percentVal);
+        $("#fileprogress").show();
+    },
+    uploadProgress: function(event, position, total, percentComplete) {
+        var percentVal = percentComplete + '%';
+        bar.width(percentVal);
+        if (percentComplete >= 100) {
+           $("#processing").show();
+        }
+    },
+    success: function(response) {
+        window.location.href = '{% url 'goto_file' %}?name='
+    }
+});
+
+})();
+</script>
+
+{% endblock %}

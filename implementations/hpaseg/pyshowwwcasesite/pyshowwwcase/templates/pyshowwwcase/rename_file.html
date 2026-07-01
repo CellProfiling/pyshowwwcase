@@ -1,0 +1,43 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+function checkName() {
+   if (/^[\s\da-zA-Z+@.&_-]*$/.test($( "#id_name" ).val()) && $( "#id_name" ).val().indexOf(' ') < 0) {
+      $( "form" ).first().submit();
+   } else {
+      alert("Filename not valid.");
+   }
+}
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Rename file</p>
+      </div>
+      <form method="post" action="{% url 'rename_file' %}">
+         {% csrf_token %}
+         <div class="form-row mb-3">
+            <label for="{{ form.name.id_for_label }}">Name</label>
+            <input type="text" class="form-control" id="{{ form.name.id_for_label }}" name="{{ form.name.html_name }}" value="{{ form.name.value }}">
+            {{ form.name.errors }}
+         </div>
+         <button type="button" value="rename" class="btn btn-custom" onclick="checkName()">Rename</button>
+      </form>
+   </div>
+</div>
+
+{% endblock %}

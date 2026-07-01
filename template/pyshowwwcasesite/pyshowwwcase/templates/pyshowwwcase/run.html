@@ -1,0 +1,66 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Prepare run</p>
+      </div>
+   </div>
+   <form>
+      <div class="form-group row form-control-sm">
+         <label for="image_filename" class="col-sm-5 col-form-label">Input image filename</label>
+         <div class="d-inline-flex col-sm-2">
+            <input type="text" class="form-control" id="image_filename" value="">
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="The image filename that you uploaded">help</i>
+         </div>
+      </div>
+      <div class="form-group row form-control-sm">
+         <label for="image_type" class="col-sm-5 col-form-label">Protein type</label>
+         <div class="d-inline-flex col-sm-2">
+            <select id="image_type" class="form-select form-select-sm" aria-label=".form-select-sm example">
+              <option value="unknown" selected>Unknown</option>
+              <option value="nuclei">Nuclei</option>
+              <option value="membrane">Membrane</option>
+              <option value="cytoplasm">Cytoplasm</option>
+            </select>
+            <i class="material-icons" style="margin-top:6px;" data-toggle="tooltip" title="Image type, for the sake of having another argument">help</i>
+         </div>
+      </div>
+      <div>
+         <hr class="hr-memento">
+      </div>
+   </form>
+   <button type="button" class="btn btn-custom" onclick="startRun();">Run project</button>
+   <form id="start_run" method="post" action="{% url 'start_run' %}">
+   {% csrf_token %}
+      <input type="hidden" class="form-control" id="{{ form.project.id_for_label }}" name="{{ form.project.html_name }}" value="{{ form.project.value }}">
+      <input type="hidden" class="form-control" id="{{ form.payload.id_for_label }}" name="{{ form.payload.html_name }}" value="{{ form.payload.value }}">
+   </form>
+</div>
+
+<script>
+
+function startRun() {
+   var argument_data = $("#image_filename").val() + ',' + $("#image_type").val() + ',###possible placeholder###\n';
+
+   if (argument_data != '') {
+       $("#id_payload").val(argument_data);
+       $("#start_run").submit();
+   }
+}
+</script>
+
+{% endblock %}

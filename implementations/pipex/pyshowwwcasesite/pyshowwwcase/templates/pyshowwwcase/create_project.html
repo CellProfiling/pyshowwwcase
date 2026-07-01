@@ -1,0 +1,36 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+function checkName() {
+   if (/^[\s\da-zA-Z+@&_-]*$/.test($( "#id_name" ).val()) && $( "#id_name" ).val().indexOf(' ') < 0) {
+      $( "form" ).first().submit();
+   } else {
+      alert("Project name not valid");
+   }
+}
+</script>
+
+<div class="main-container-options">
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Create project</p>
+      </div>
+      <form method="post" action="{% url 'create_project' %}">
+         {% csrf_token %}
+         <div class="form-row mb-3">
+            <label for="{{ form.name.id_for_label }}">Name</label>
+            <input type="text" class="form-control" id="{{ form.name.id_for_label }}" name="{{ form.name.html_name }}">
+            {{ form.name.errors }}
+         </div>
+         <button type="button" value="login" class="btn btn-custom" onclick="checkName()">Create</button>
+      </form>
+   </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+<tr>
+   <td style="text-align:left;font-weight: bold;">Status</td>
+   <td style="text-align:left;font-weight: bold;">Username</td>
+   <td style="text-align:left;font-weight: bold;">Project</td>
+   <td style="text-align:left;font-weight: bold;">Queued</td>
+   <td style="text-align:left;font-weight: bold;">Started</td>
+</tr>
+{% for curr_run in runs %}
+<tr>
+   {% if curr_run.status > 1%}
+   <td><i class="material-icons" title="status">play_circle</i></td>
+   {% else %}
+   <td><i class="material-icons" title="status">hourglass_empty</i></td>
+   {% endif %}
+   <td style="text-align:left">{{ curr_run.username }}</td>
+   <td style="text-align:left">{{ curr_run.project }}</td>
+   <td style="text-align:left">{{ curr_run.queued_time }}</td>
+   {% if curr_run.status > 1%}
+   <td style="text-align:left">{{ curr_run.start_time }}</td>
+   {% else %}
+   <td><a href="#" onclick="cancelRun('{{ curr_run.run_id }}');"><i class="material-icons" title="cancel">cancel</i></a></td>
+   {% endif %}
+</tr>
+{% endfor %}

@@ -1,0 +1,157 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Segmentation</p>
+      </div>
+   </div>
+   <div class="container-category" style="position: relative;width:{{ show_size }}px;height:{{ show_size }}px;">
+  {% if orig %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_orig" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+  {% if nuclei %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_nuclei" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+  {% if protein %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_protein" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+  {% if protein_low %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_protein_low" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+  {% if protein_high %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_protein_high" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+  {% if segmentation_mask %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_seg" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+   </div>
+   <div class="container-category mt-3" style="padding-top:{{ show_size }}px">
+      <div>
+  {% if orig %}
+         <button id="layer_orig" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('orig');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">Image</span>
+  {% endif %}
+  {% if nuclei %}
+         <button id="layer_nuclei" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('nuclei');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">Nuclei</span>
+  {% endif %}
+  {% if protein %}
+         <button id="layer_protein" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('protein');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">Protein</span>
+  {% endif %}
+  {% if protein_low %}
+         <button id="layer_protein_low" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('protein_low');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">Protein low score</span>
+  {% endif %}
+  {% if protein_high %}
+         <button id="layer_protein_high" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('protein_high');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">Protein high score</span>
+  {% endif %}
+  {% if segmentation_mask %}
+         <button id="layer_seg" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('seg');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span>Segmentation</span>
+  {% endif %}
+      </div>
+   </div>
+   {% if cells_num %}
+   <div class="container-category mt-5">
+      <div>
+         <p class="field-title">Number of cells: {{ cells_num }}</p>
+         <p class="field-title">Binarized cell count bracket: {{ cells_bin_high }}(high) | {{ cells_bin_low }}(low)</p>
+      </div>
+   </div>
+  {% endif %}
+</div>
+
+<script>
+  {% if orig %}
+  var canvas_orig  = new fabric.Canvas('img_orig');
+  fabric.Image.fromURL('{{ orig }}', function (img) {
+    canvas_orig.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+  {% if nuclei %}
+  var canvas_nuclei  = new fabric.Canvas('img_nuclei');
+  fabric.Image.fromURL('{{ nuclei }}', function (img) {
+    canvas_nuclei.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+  {% if protein %}
+  var canvas_protein  = new fabric.Canvas('img_protein');
+  fabric.Image.fromURL('{{ protein }}', function (img) {
+    canvas_protein.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+  {% if protein_low %}
+  var canvas_protein_low  = new fabric.Canvas('img_protein_low');
+  fabric.Image.fromURL('{{ protein_low }}', function (img) {
+    canvas_protein_low.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+  {% if protein_high %}
+  var canvas_protein_high  = new fabric.Canvas('img_protein_high');
+  fabric.Image.fromURL('{{ protein_high }}', function (img) {
+    canvas_protein_high.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+  {% if segmentation_mask %}
+  var canvas_seg  = new fabric.Canvas('img_seg');
+  fabric.Image.fromURL('{{ segmentation_mask }}', function (img) {
+    canvas_seg.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+
+   function toggleLayer(element_id) {
+      if (!$("#layer_" + element_id).hasClass("btn-custom")) {
+         $("#layer_" + element_id).removeClass("btn-secondary").addClass("btn-custom");
+         $("#layer_" + element_id).children().first().html("visibility");
+         $("#img_" + element_id).parent().parent().show();
+      } else {
+         $("#layer_" + element_id).removeClass("btn-custom").addClass("btn-secondary");
+         $("#layer_" + element_id).children().first().html("visibility_off");
+         $("#img_" + element_id).parent().parent().hide();
+      }
+   }
+
+   toggleLayer("nuclei");
+   toggleLayer("protein");
+   toggleLayer("protein_low");
+   toggleLayer("protein_high");
+</script>
+
+{% endblock %}

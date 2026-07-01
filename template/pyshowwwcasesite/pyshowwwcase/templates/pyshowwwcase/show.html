@@ -1,0 +1,26 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category mt-3 mb-3">
+      <p class="field-title">Generated image:</p>
+      <img src="{{ generated_image }}">
+   </div>
+</div>
+
+{% endblock %}

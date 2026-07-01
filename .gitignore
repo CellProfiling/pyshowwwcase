@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+
+# Local deployment secrets (use setup/.env.example as a template)
+.env

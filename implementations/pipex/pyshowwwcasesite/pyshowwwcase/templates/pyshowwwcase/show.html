@@ -1,0 +1,151 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+  {% if tissuumaps %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">TissUUmaps viewer</p>
+      </div>
+   </div>
+   <div class="container-category mt-3 mb-3">
+      <p class="field-title"><a href="/pyshowwwcase/pipex/pyshowwwcase/media/{{ request.session.session_id }}/{{ request.session.project_name }}/web/index.html" target="_blank">Click here to open TissUUmaps in a new window</a></p>
+      <iframe width="1536px" height="1024px" src="/pyshowwwcase/pipex/pyshowwwcase/media/{{ request.session.session_id }}/{{ request.session.project_name }}/web/index.html"></iframe>
+   </div>
+  {% else %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Markers and segmentation</p>
+      </div>
+   </div>
+   <div class="container-category" style="position: relative;width:{{ show_size }}px;height:{{ show_size }}px;">
+  {% for key, value in orig.items %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_{{ key }}" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endfor %}
+  {% if segmentation_mask %}
+      <div class="canvas-wrapper img_border">
+         <canvas id="img_seg" width="{{ show_size }}" height="{{ show_size }}"></canvas>
+      </div>
+  {% endif %}
+   </div>
+   <div class="container-category mt-3" style="padding-top:{{ show_size }}px">
+      <div>
+  {% for key, value in orig.items %}
+         <button id="layer_{{ key }}" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('{{ key }}');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span style="margin-right:10px">{{ key }}</span>
+  {% endfor %}
+  {% if segmentation_mask %}
+         <button id="layer_seg" type="button" class="btn btn-sm btn-custom" onclick="toggleLayer('seg');"><i class="material-icons" style="margin-top:4px">visibility</i></button>
+         <span>Segmentation</span>
+  {% endif %}
+      </div>
+   </div>
+  {% endif %}
+   <div class="container-category mt-5">
+      <div>
+         <p class="main-category-title">Markers statistics</p>
+      </div>
+   </div>
+   <div class="container-category mt-3 mb-3">
+      <p class="field-title">Markers correlation dendogram</p>
+      <img src="{{ correlation_dendogram }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">Markers correlation heatmap</p>
+      <img src="{{ correlation_heatmap }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">Markers boxplot</p>
+      <img src="{{ markers_boxplot }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">Markers surface plot</p>
+      <iframe src="{{ markers_surface }}" width="1536px" height="1024px"></iframe>
+   </div>
+   <div class="container-category mt-5">
+      <div>
+         <p class="main-category-title">Leiden clustering</p>
+      </div>
+   </div>
+   <div class="container-category mt-3 mb-3">
+      <p class="field-title">Leiden cluster spatial plot</p>
+      <img src="{{ show_spatial_leiden }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">Leiden cluster UMAP</p>
+      <img src="{{ umap_leiden }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">Leiden cluster heatmap</p>
+      <img src="{{ heatmap_leiden }}">
+   </div>
+   <div class="container-category mt-5">
+      <div>
+         <p class="main-category-title">K-means clustering</p>
+      </div>
+   </div>
+   <div class="container-category mt-3 mb-3">
+      <p class="field-title">K-means cluster spatial plot</p>
+      <img src="{{ show_spatial_kmeans }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">K-means cluster UMAP</p>
+      <img src="{{ umap_kmeans }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">K-means cluster heatmap</p>
+      <img src="{{ heatmap_kmeans }}">
+   </div>
+   <div class="container-category mt-3  mb-3">
+      <p class="field-title">K-means clusters and markers correlations</p>
+      <img src="{{ kmeans_clusters_correlation_heatmap }}">
+   </div>
+</div>
+
+<script>
+  {% for key, value in orig.items %}
+  var canvas_{{ key }}  = new fabric.Canvas('img_{{ key }}');
+  fabric.Image.fromURL('{{ value }}', function (img) {
+    canvas_{{ key }}.add(img);
+    img.set('selectable', false);
+  });
+  {% endfor %}
+  {% if segmentation_mask %}
+  var canvas_seg  = new fabric.Canvas('img_seg');
+  fabric.Image.fromURL('{{ segmentation_mask }}', function (img) {
+    canvas_seg.add(img);
+    img.set('selectable', false);
+  });
+  {% endif %}
+
+   function toggleLayer(element_id) {
+      if (!$("#layer_" + element_id).hasClass("btn-custom")) {
+         $("#layer_" + element_id).removeClass("btn-secondary").addClass("btn-custom");
+         $("#layer_" + element_id).children().first().html("visibility");
+         $("#img_" + element_id).parent().parent().show();
+      } else {
+         $("#layer_" + element_id).removeClass("btn-custom").addClass("btn-secondary");
+         $("#layer_" + element_id).children().first().html("visibility_off");
+         $("#img_" + element_id).parent().parent().hide();
+      }
+   }
+</script>
+
+{% endblock %}

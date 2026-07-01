@@ -1,0 +1,93 @@
+{% extends "pyshowwwcase/base_generic.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% load static %}
+
+<script>
+function deleteFile(file_name) {
+   if (confirm("Are you sure you want to delete this file?")) {
+      window.location.href="{% url 'delete_file' %}?name=" + file_name;
+   }
+}
+function renameFile(file_name) {
+   window.location.href="{% url 'rename_file' %}?name=" + file_name;
+}
+function downloadFile(file_name) {
+   window.location.href="{% url 'download_file' %}?name=" + file_name;
+}
+function gotoParent() {
+   window.location.href="{% url 'goto_parent' %}";
+}
+function gotoFile(file_name) {
+   window.location.href="{% url 'goto_file' %}?name=" + file_name;
+}
+function uploadFile() {
+   window.location.href="{% url 'upload_file' %}";
+}
+</script>
+
+<div class="main-container-options">
+   {% if request.session.project_name %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">{{ request.session.project_name }}</p>
+      </div>
+   </div>
+   {% endif %}
+   <div class="container-category">
+      <div>
+         <p class="main-category-title">Files</p>
+      </div>
+   </div>
+   <div>
+   {% if files %}
+      <table class="styled-table">
+      <tbody>
+      {% for file in files %}
+         <tr>
+            {% if file.type == 'parent' %}
+            <td><i class="material-icons" title="file type">folder</i></td>
+            <td style="text-align:left"><a href="#" onclick="gotoParent();"><i class="material-icons" title="file type">drive_folder_upload</i></a></td>
+            <td>&nbsp;</td>
+            {% elif file.type == 'directory' %}
+            <td><i class="material-icons" title="file type">folder</i></td>
+            <td style="text-align:left"><a href="#" onclick="gotoFile('{{ file.name }}');">{{ file.name }}</a></td>
+            <td>
+               <a href="#" onclick="downloadFile('{{ file.name }}');"><i class="material-icons" title="Download">download</i></a>
+               {% if not request.session.demo %}
+               <a href="#" onclick="renameFile('{{ file.name }}');"><i class="material-icons" title="Rename">edit</i></a>
+               <a href="#" onclick="deleteFile('{{ file.name }}');"><i class="material-icons" title="Delete">delete</i></a>
+               {% else %}
+               &nbsp;
+               {% endif %}
+            </td>
+            {% else %}
+            <td><i class="material-icons" title="file type">description</i></td>
+            <td style="text-align:left"><a href="#" onclick="gotoFile('{{ file.name }}');">{{ file.name }}</a></td>
+            <td>
+               <a href="#" onclick="downloadFile('{{ file.name }}');"><i class="material-icons" title="Download">download</i></a>
+               {% if not request.session.demo %}
+               <a href="#" onclick="renameFile('{{ file.name }}');"><i class="material-icons" title="Rename">edit</i></a>
+               <a href="#" onclick="deleteFile('{{ file.name }}');"><i class="material-icons" title="Delete">delete</i></a>
+               {% else %}
+               &nbsp;
+               {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+      </table>
+   {% else %}
+       <p class="field-title">There are no projects in your account</p>
+   {% endif %}
+   </div>
+   {% if not request.session.demo %}
+   <button type="button" class="btn btn-custom" onclick="uploadFile();">Upload file</button>
+   {% endif %}
+</div>
+
+{% endblock %}
